@@ -2,6 +2,7 @@
 set -euo pipefail
 here="$(cd "$(dirname -- "$0")" && pwd -P)"
 f="${DICE_FORTUNE:-$here/../share/fortune}"
+[ -e "$f" ] || { echo "dice: no fortune file: $f" >&2; exit 1; }
 if [ ! -e "$f.dat" ] || [ "$f" -nt "$f.dat" ]; then
   strfile -s "$f" "$f.dat"
 fi

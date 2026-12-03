@@ -5,10 +5,11 @@ set -euo pipefail
 repo="$(cd "$(dirname -- "$0")" && pwd -P)"
 out="${1:-$repo/dist/dice}"
 case "$out" in /*) ;; *) out="$PWD/$out" ;; esac
-cd "$repo"
+data="${DICE_DATA:-$repo/share/fortune}"
+case "$data" in /*) ;; *) data="$PWD/$data" ;; esac
 
 delim="DICE_FORTUNE_EOF"
-grep -q "^$delim\$" share/fortune && { echo "delimiter collision" >&2; exit 1; }
+grep -q "^$delim\$" "$data" && { echo "delimiter collision" >&2; exit 1; }
 
 mkdir -p "$(dirname -- "$out")"
 {
@@ -25,7 +26,7 @@ sed '1,/^DICE_FORTUNE_EOF$/d' -- "$0" | awk -v seed="$RANDOM" '
 exit $?
 HEADER
   printf '%s\n' "$delim"
-  cat share/fortune
+  cat "$data"
 } > "$out"
 chmod +x "$out"
-echo "$out ($(du -h "$out" | cut -f1))"
+echo "$out ($(wc -c < "$out") bytes)"
